@@ -2,7 +2,8 @@
 
 import { Barlow_Condensed, DM_Sans, Outfit } from "next/font/google";
 import Image from "next/image";
-import { useState } from "react";
+import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
+import { Suspense, useState } from "react";
 
 const bodyFont = DM_Sans({ subsets: ["latin"] });
 const uiFont = Outfit({ subsets: ["latin"] });
@@ -120,11 +121,24 @@ export default function Home() {
           <span className="text-[#ff548c]"><Icon name="favorite" size={32}/></span>
           <span>MOBA<span className="text-[#ff689a]">Dates</span></span>
         </div>
-        <nav className="flex items-center gap-6 rounded-full border border-[#efcb8e77] bg-[#230d36aa] px-4 py-2 text-sm font-bold backdrop-blur-md sm:px-6 sm:py-3">
+        <nav className="hidden items-center gap-6 rounded-full border border-[#efcb8e77] bg-[#230d36aa] px-6 py-3 text-sm font-bold backdrop-blur-md lg:flex">
           <a className="hidden sm:block" href="#conexiones">Conexiones</a>
           <a href="#demo">Cómo funciona</a>
           <a className="hidden sm:block" href="#preguntas">Preguntas</a>
         </nav>
+        <div className="flex items-center gap-2 rounded-full bg-[#230d36bb] p-1 text-xs font-bold backdrop-blur-md sm:text-sm">
+          <Suspense fallback={null}>
+            <Show when="signed-out">
+              <SignInButton mode="modal">
+                <button className="px-2 py-2 sm:px-4">Entrar</button>
+              </SignInButton>
+              <SignUpButton mode="modal">
+                <button className="action rounded-full px-3 py-2 sm:px-5">Registrarse</button>
+              </SignUpButton>
+            </Show>
+            <Show when="signed-in"><UserButton /></Show>
+          </Suspense>
+        </div>
       </header>
 
       <section className="mx-auto flex max-w-7xl items-center justify-center px-6 pt-[max(0px,calc(min(76vw,50dvh)-100px))] pb-14 lg:min-h-[calc(100dvh-100px)] lg:justify-start lg:px-14 lg:pt-0">
