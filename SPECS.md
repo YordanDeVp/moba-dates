@@ -85,6 +85,14 @@ En el MVP, cada persona introduce sus datos de juego manualmente. El ID de MLBB 
 
 La orientación y las etiquetas de afinidad no deben convertirse automáticamente en filtros o criterios de ordenamiento. El usuario debe controlar qué información personal comparte.
 
+### Notificaciones dentro de la web
+
+- La campana muestra el número de avisos sin leer. La bandeja ordena los avisos del más reciente al más antiguo. Cada persona puede marcar uno o todos como leídos. Abrir un aviso lo marca como leído, sin cambiar el estado del mensaje o del like.
+- Un like o Super Like pendiente genera un aviso para quien lo recibe. Un pase no genera avisos. Al crearse un match, se retiran los avisos de los likes correspondientes y cada participante recibe un aviso del match que abre el chat.
+- Un mensaje nuevo genera un aviso para el otro participante. La bandeja agrupa los mensajes por conversación y muestra cuántos avisos quedan sin leer. Al abrir el chat se marcan como leídos los avisos de esa conversación.
+- El servidor comprueba los permisos al consultar la bandeja y al abrir cada aviso. Para un like nacional ordinario, la cuenta gratuita solo ve el aviso y el contador. No recibe el nombre, foto, ID del remitente ni un enlace a su perfil. Plus permite ver el perfil. Los Super Likes y los likes internacionales mantienen su acceso gratuito.
+- Al retirar o cancelar un like se elimina su aviso. Al bloquear, reportar o deshacer un match se retiran los avisos de ese match y sus mensajes para ambos. Al borrar una conversación se eliminan sus avisos de mensajes. El contador solo incluye avisos que la persona puede consultar.
+
 ### Chat
 
 - Mensajes privados de texto e imágenes disponibles después de un match.
@@ -126,7 +134,7 @@ La orientación y las etiquetas de afinidad no deben convertirse automáticament
 - La desactivación voluntaria detiene la renovación automática de Plus y conserva los Super Likes y Boosts comprados. Los días de Plus ya pagados siguen contando. Al reactivar la cuenta, la persona puede usar los días restantes y elegir si vuelve a activar la renovación.
 - Limitar spam, suplantación, estafas, acoso y mensajes no deseados.
 - Guardar secretos solamente en variables de entorno del servidor; nunca incluirlos en el JavaScript del navegador.
-- Verificar permisos en el servidor para lecturas y escrituras de perfiles, likes, matches, mensajes y datos Plus.
+- Verificar permisos en el servidor para lecturas y escrituras de perfiles, likes, matches, mensajes, notificaciones y datos Plus.
 - Definir políticas de privacidad, términos, retención y eliminación de datos antes de abrir registros públicos.
 
 ## 5. Stack inicial conversado
@@ -134,7 +142,7 @@ La orientación y las etiquetas de afinidad no deben convertirse automáticament
 | Componente | Tecnología | Responsabilidad prevista |
 |---|---|---|
 | Aplicación web y hosting | Next.js + Vercel | Interfaz y lógica de servidor en un solo monolito. |
-| Base de datos | Neon PostgreSQL | Perfiles, preferencias, likes, matches, conversaciones, mensajes, reportes y estado de suscripción. |
+| Base de datos | Neon PostgreSQL | Perfiles, preferencias, likes, matches, conversaciones, mensajes, notificaciones, reportes y estado de suscripción. |
 | Autenticación | Clerk | Registro, inicio de sesión y sesiones. Guardar en Neon el ID de Clerk junto con los datos propios de la app. |
 | Imágenes | Cloudinary | Carga, transformación y entrega de fotos de perfil e imágenes del chat. Guardar en Neon la URL y metadatos, no el archivo binario. |
 | Pagos | Polar | Checkout para la suscripción mensual Plus y las compras puntuales. |
@@ -159,6 +167,7 @@ La orientación y las etiquetas de afinidad no deben convertirse automáticament
 5. Chat básico con historial, bloqueo y reporte.
 6. Panel administrativo mínimo para moderar reportes.
 7. Cloudinary para fotos.
+8. Bandeja web de notificaciones de likes, Super Likes, matches y mensajes.
 
 Los pagos, boosts, filtros avanzados, estados “en línea”, indicador “escribiendo…”, confirmaciones de lectura y funciones sociales adicionales pueden agregarse después de validar el uso básico.
 
@@ -180,7 +189,7 @@ Quedan por decidir los beneficios adicionales de Plus y los precios.
 
 ## 8. Propuesta de modelo de datos para PostgreSQL
 
-El [diagrama entidad-relación](docs/modelo-de-datos.png) reúne las 30 tablas propuestas para las migraciones. Cada tabla tiene una clave primaria `id`. Los catálogos y la relación entre héroes y clases usan `integer`. Las demás tablas usan `uuid`. Cada clave foránea tiene el tipo de la clave primaria que referencia.
+El [diagrama entidad-relación](docs/modelo-de-datos.png) y el [esquema SQL de referencia](docs/modelo-de-datos.sql) describen 31 tablas y 48 claves foráneas. El SQL se ejecuta en una base vacía y requiere la extensión `btree_gist`. Cada tabla tiene una clave primaria `id`. Los catálogos y la relación entre héroes y clases usan `integer`. Las demás tablas usan `uuid`. Cada clave foránea tiene el tipo de la clave primaria que referencia.
 
 | Tabla | Tipo de `id` | Campos principales |
 |---|---|---|
@@ -203,6 +212,7 @@ El [diagrama entidad-relación](docs/modelo-de-datos.png) reúne las 30 tablas p
 | `blocks` | `uuid` | Usuario que bloquea, usuario bloqueado, fecha de inicio y de retirada. |
 | `conversations` | `uuid` | Match asociado y fecha de creación. |
 | `messages` | `uuid` | Conversación, autor, texto, identificador de imagen en Cloudinary y fecha de envío. |
+| `notifications` | `uuid` | Una referencia al evento (`swipe_id`, `match_id` o `message_id`), destinatario solo para matches (`match_recipient_id`), fecha de creación (`created_at`) y fecha de lectura opcional (`read_at`). La vista `notification_inbox` calcula el destinatario de likes y mensajes. |
 | `game_sessions` | `uuid` | Conversación, proponente, hora propuesta, fecha de propuesta y fecha de confirmación por el otro participante. |
 | `moderator_access_log` | `uuid` | Moderador, identificador de la conversación consultada, motivo, fecha y hora. El registro no guarda el contenido del chat. |
 | `report_reasons` | `integer` | Código único y etiqueta del motivo de denuncia. |
@@ -221,6 +231,13 @@ Reglas para las primeras migraciones
 - Calcular la edad desde la fecha de nacimiento. Publicar solo la edad. Eliminar los datos identificativos al cerrar definitivamente una cuenta y conservar una referencia anónima para mostrar «Usuario desconocido» en los chats que sigan visibles.
 - Permitir un solo match abierto por pareja y una conversación por match. Al volver a coincidir, crear un match nuevo. Registrar los likes y crear el match en una transacción para evitar duplicados.
 - Ordenar los dos identificadores de cada pareja y aplicar un índice único a las parejas con match abierto. La conversación tiene una referencia única al match. Verificar que autores y proponentes pertenezcan al match.
+- En `notifications`, exigir exactamente una referencia de evento con `CHECK (num_nonnulls(swipe_id, match_id, message_id) = 1)`. El tipo de aviso se deduce de la referencia y, para un swipe, de su acción. Usar claves foráneas con borrado en cascada para el destinatario y los eventos.
+- Cada like o mensaje tiene como máximo un aviso. La vista toma el destinatario de `swipes.recipient_id` o del participante que no escribió el mensaje. Para un match abierto se exige un destinatario que participe en él y se admite un aviso por participante. La lectura debe ser igual o posterior a la creación.
+- La vista excluye los likes cancelados o consumidos y los matches cerrados con sus mensajes. El servicio crea y retira los avisos en la misma transacción que el evento. Debe filtrar por el usuario autenticado al consultar la bandeja y al marcar avisos como leídos. El contador se calcula con `read_at IS NULL`.
+- El catálogo distingue héroes de roles y mantiene la categoría de cada opción. Cada posición es única dentro de la categoría y el perfil. Las imágenes ocupan posiciones únicas del 1 al 5. La edición de opciones de un perfil se serializa para evitar posiciones duplicadas.
+- La disponibilidad usa días del 1 (lunes) al 7 (domingo) y duraciones de 1 a 10 080 minutos. Los límites de edad, cuando se indiquen, deben ser de al menos 18 años y el mínimo no puede superar al máximo. Los ciclos de likes de una cuenta no pueden solaparse y pueden compartir el instante de renovación.
+- Se impiden los bloqueos y likes propios. Solo puede existir un like o Super Like pendiente por emisor y destinatario. Cada mensaje requiere texto con contenido o una imagen y su autor debe participar en el match abierto. La misma comprobación de participación se aplica a quien propone una partida.
+- Las compras y los cupos de Plus requieren cantidades positivas. Los períodos de suscripción y los cupos deben terminar después de su inicio.
 - Calcular el saldo de cada compra o cupo restando sus usos. Cada uso debe tener exactamente un origen. El fin de un Boost se calcula sumando 30 minutos a su activación. Validar y consumir el saldo en una transacción.
 - Mantener la evidencia de reportes separada de los mensajes originales. Al borrar el último historial visible, eliminar también las imágenes del chat en Cloudinary y conservar solo la evidencia necesaria para reportes abiertos.
 
