@@ -189,7 +189,7 @@ Quedan por decidir los beneficios adicionales de Plus y los precios.
 
 ## 8. Propuesta de modelo de datos para PostgreSQL
 
-El [diagrama entidad-relación](docs/modelo-de-datos.png) y el [esquema SQL de referencia](docs/modelo-de-datos.sql) describen 31 tablas y 48 claves foráneas. El SQL se ejecuta en una base vacía y requiere la extensión `btree_gist`. Cada tabla tiene una clave primaria `id`. Los catálogos y la relación entre héroes y clases usan `integer`. Las demás tablas usan `uuid`. Cada clave foránea tiene el tipo de la clave primaria que referencia.
+El modelo propuesto tiene 31 tablas y 48 claves foráneas. La restricción que impide solapamientos entre ciclos de likes requiere la extensión `btree_gist` de PostgreSQL. Cada tabla tiene una clave primaria `id`. Los catálogos y la relación entre héroes y clases usan `integer`. Las demás tablas usan `uuid`. Cada clave foránea tiene el tipo de la clave primaria que referencia.
 
 | Tabla | Tipo de `id` | Campos principales |
 |---|---|---|
