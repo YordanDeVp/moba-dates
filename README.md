@@ -1,5 +1,18 @@
 # MOBA Dates
 
+> **Estado del MVP** — Proyecto Next.js inicializado. Las funcionalidades del MVP están pendientes.
+
+## Desarrollo local
+
+Desde la raíz del repositorio, con Node.js y npm instalados, ejecuta
+
+```sh
+npm ci
+npm run dev
+```
+
+Abre [localhost:3000](http://localhost:3000). La página inicial está en `src/app/page.tsx`. Usa `npm run lint` para revisar el código y `npm run build` para compilar la aplicación.
+
 ## 1. Idea del proyecto
 
 Crear una plataforma web inspirada en RiftDaters para jugadores de **Mobile Legends: Bang Bang (MLBB)**. Su objetivo es ayudar a encontrar dúos, integrantes para el equipo, amistades y, si el usuario lo desea, una conexión romántica. La app debe combinar compatibilidad para jugar con perfiles y matches mutuos.
@@ -78,9 +91,25 @@ La orientación y las etiquetas de afinidad no deben convertirse automáticament
 | Pagos | Polar | Checkout y suscripciones para funciones Plus, cuando se decida lanzar monetización. |
 | Chat en vivo | WebSockets en Vercel (propuesta) | Entrega instantánea de mensajes; Neon conserva el historial permanente. |
 
-### Notas de arquitectura
+### Arquitectura acordada
 
-- Mantener un solo repositorio y una sola aplicación Next.js. Los servicios externos de datos, autenticación, imágenes o cobro no convierten el código de la app en microservicios.
+MOBA Dates usará **un monolito Next.js con el backend por capas y el frontend por funcionalidades**. El [ADR-002](docs/adr/002-frontend-por-funcionalidades.md) explica cómo organizar las páginas, los componentes y el estado de la interfaz.
+
+En el backend, el registro de usuarios pasará por estas capas dentro de `src/`.
+
+| Archivo previsto | Responsabilidad |
+|---|---|
+| `app/api/users/route.ts` | Autenticar la solicitud y devolver la respuesta HTTP. |
+| `dtos/user.dto.ts` | Definir los datos de entrada y salida y validar la entrada con Zod. |
+| `services/user.service.ts` | Aplicar las reglas de registro y coordinar la operación. |
+| `repositories/user.repository.ts` | Leer y guardar usuarios. |
+| `database/unit-of-work.ts` | Compartir una transacción entre los repositorios de usuarios, identidades y perfiles. |
+| `providers/auth.provider.ts` | Obtener la identidad autenticada mediante el proveedor configurado. |
+
+El [registro de decisión ADR-001](docs/adr/001-arquitectura-por-capas.md) explica la elección, las alternativas y cómo aislar los proveedores para facilitar futuras migraciones.
+
+### Notas de integración y despliegue
+
 - La ruta de chat debe autenticar con Clerk, comprobar la membresía del match, guardar el mensaje en Neon y emitir el evento en tiempo real.
 - Vercel admite WebSockets, pero una conexión puede terminar y los dos usuarios pueden conectarse a distintas instancias. La app debe manejar reconexiones. Si el despliegue necesita distribuir eventos entre instancias, podría incorporarse Redis/pub-sub más adelante.
 - No se ha decidido aún si implementar WebSockets desde el primer MVP o comenzar con actualización periódica de mensajes. El objetivo expresado es iniciar con un monolito Next.js y observar cómo responde el producto.
@@ -132,4 +161,4 @@ Los nombres son orientativos; el esquema definitivo debe normalizarse y aplicar 
 
 ## 10. Alcance de este documento
 
-Este README recopila el contexto compartido en la conversación y propone una base para planificar el MVP. No es una especificación final ni confirma que la implementación ya exista. Debe actualizarse después de revisar el repositorio real y tomar las decisiones pendientes.
+Este README distingue las decisiones aceptadas de las propuestas para el MVP. La estructura de archivos describe cómo se organizará el código a medida que se implemente cada funcionalidad.
