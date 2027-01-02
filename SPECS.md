@@ -151,6 +151,7 @@ La orientación y las etiquetas de afinidad no deben convertirse automáticament
 ### Notas de arquitectura
 
 - El [ADR-001](docs/adr/001-arquitectura-por-capas.md) establece un monolito Next.js por capas. Los puntos de entrada validan con DTOs y Zod. Los servicios aplican las reglas de negocio y autorizan las operaciones. Los repositorios y `database/` encapsulan el acceso a datos. Los adaptadores de `providers/` aíslan a los proveedores externos.
+- El [ADR-002](docs/adr/002-frontend-por-funcionalidades.md) organiza el frontend por funcionalidades y define cómo compartir componentes y gestionar el estado.
 - La base prevista es PostgreSQL en Neon. El ADR deja abiertas la elección del ORM y la del controlador. La unidad de trabajo coordina las escrituras locales en una transacción; las operaciones externas quedan fuera de ella.
 - La ruta de chat debe autenticar con Clerk, comprobar la membresía del match, guardar el mensaje en Neon y emitir el evento en tiempo real.
 - Vercel admite WebSockets, pero una conexión puede terminar y los dos usuarios pueden conectarse a distintas instancias. La app debe manejar reconexiones. Si el despliegue necesita distribuir eventos entre instancias, podría incorporarse Redis/pub-sub más adelante.

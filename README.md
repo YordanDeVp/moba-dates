@@ -93,7 +93,9 @@ La orientación y las etiquetas de afinidad no deben convertirse automáticament
 
 ### Arquitectura acordada
 
-MOBA Dates usará **un monolito Next.js organizado por capas tradicionales**. Las carpetas agrupan archivos por responsabilidad. Por ejemplo, el registro de usuarios pasará por estas capas dentro de `src/`.
+MOBA Dates usará **un monolito Next.js con el backend por capas y el frontend por funcionalidades**. El [ADR-002](docs/adr/002-frontend-por-funcionalidades.md) explica cómo organizar las páginas, los componentes y el estado de la interfaz.
+
+En el backend, el registro de usuarios pasará por estas capas dentro de `src/`.
 
 | Archivo previsto | Responsabilidad |
 |---|---|
