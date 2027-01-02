@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { Barlow_Condensed, DM_Sans, Outfit } from "next/font/google";
+import { Icon } from "@/components/ui/icon";
 import Image from "next/image";
 import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 import { Suspense, useState } from "react";
@@ -15,30 +16,11 @@ const players = [
   ["Mika", 22, "Épico", "Roam", "Soporte", "¿Una clásica y luego una cita? Me gustan los cafés largos y las partidas cortas."],
 ] as const;
 
-// Google Material Symbols Rounded (FILL 1), Apache 2.0
-// https://github.com/google/material-design-icons/blob/master/LICENSE
-const symbols = {
-  favorite: "M451.5-152q-14.5-5-25.5-16l-69-63q-106-97-191.5-192.5T80-634q0-94 63-157t157-63q53 0 100 22.5t80 61.5q33-39 80-61.5T660-854q94 0 157 63t63 157q0 115-85 211T602-230l-68 62q-11 11-25.5 16t-28.5 5q-14 0-28.5-5Z",
-  arrow_forward: "M647-440H200q-17 0-28.5-11.5T160-480q0-17 11.5-28.5T200-520h447L451-716q-12-12-11.5-28t12.5-28q12-11 28-11.5t28 11.5l264 264q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L508-188q-11 11-27.5 11T452-188q-12-12-12-28.5t12-28.5l195-195Z",
-  close: "M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z",
-  auto_awesome: "m706-706-70-32q-6-3-8.5-8t-2.5-10q0-5 2.5-10t8.5-8l70-32 32-70q3-6 8-9t10-3q5 0 10 3t8 9l32 70 70 32q6 3 9 8t3 10q0 5-3 10t-9 8l-70 32-32 70q-3 6-8 8.5t-10 2.5q-5 0-10-2.5t-8-8.5l-32-70ZM260-380l-160-73q-9-4-13-11.5T83-480q0-8 4-15.5t13-11.5l160-73 73-160q4-9 11.5-13t15.5-4q8 0 15.5 4t11.5 13l73 160 160 73q9 4 13 11.5t4 15.5q0 8-4 15.5T620-453l-160 73-73 160q-4 9-11.5 13t-15.5 4q-8 0-15.5-4T333-220l-73-160Zm450 230-70-32q-6-3-9-8t-3-10q0-5 3-10t9-8l70-32 32-70q3-6 8-9t10-3q5 0 10 3t8 9l32 70 70 32q6 3 9 8t3 10q0 5-3 10t-9 8l-70 32-32 70q-3 6-8 9t-10 3q-5 0-10-3t-8-9l-32-70Z",
-  diamond: "M368-630h224L486-840h-12L368-630Zm82 474v-414H105l345 414Zm60 0 345-414H510v414Zm148-474h207l-83-166q-11-20-29.5-32T711-840H554l104 210Zm-563 0h207l104-210H249q-23 0-41.5 12T178-796L95-630Z",
-};
-
-function Icon({ name, size = 20 }: { name: keyof typeof symbols; size?: number }) {
-  return (
-    <svg aria-hidden="true" className="inline-block align-middle" width={size} height={size}
-      viewBox="0 -960 960 960" fill="currentColor">
-      <path d={symbols[name]} />
-    </svg>
-  );
-}
-
 function Ornament() {
   return (
     <div aria-hidden="true" className="flex items-center justify-center gap-4 text-[#efcb8e]">
       <span className="h-px w-1/3 bg-linear-to-l from-[#efcb8e99] to-transparent" />
-      <Icon name="auto_awesome" size={24} />
+      <Icon filled name="stars_2" size={24} />
       <span className="h-px w-1/3 bg-linear-to-r from-[#efcb8e99] to-transparent" />
     </div>
   );
@@ -55,7 +37,7 @@ function Avatar({ index }: { index: number }) {
 }
 const connections = [
   ["diamond", "Dúo", "Para subir de rango juntos."],
-  ["auto_awesome", "Amistad", "Para reírse hasta en las derrotas."],
+  ["stars_2", "Amistad", "Para reírse hasta en las derrotas."],
   ["favorite", "Citas", "Para ver si hay química fuera del juego."],
 ] as const;
 
@@ -118,7 +100,7 @@ export default function Home() {
       <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 bg-linear-to-t from-[#1c152b] to-transparent" />
       <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-6 lg:px-14">
         <div className="font-extrabold flex items-center gap-2 text-xl tracking-tight sm:text-2xl">
-          <span className="text-[#ff548c]"><Icon name="favorite" size={32}/></span>
+          <span className="text-[#ff548c]"><Icon filled name="favorite" size={32}/></span>
           <span>MOBA<span className="text-[#ff689a]">Dates</span></span>
         </div>
         <nav className="hidden items-center gap-6 rounded-full border border-[#efcb8e77] bg-[#230d36aa] px-6 py-3 text-sm font-bold backdrop-blur-md lg:flex">
@@ -159,9 +141,9 @@ export default function Home() {
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-6 font-bold lg:justify-start">
             <a href="#demo" className="rounded-xl bg-[#ff548c] px-7 py-4 text-lg shadow-[0_5px_0_#ad2c60] transition-transform hover:-translate-y-1 hover:text-white!">
-              Probar la demo &nbsp; <Icon name="arrow_forward" />
+              Probar la demo &nbsp; <Icon filled name="arrow_forward" />
             </a>
-            <a href="#conexiones" className="py-3">Ver opciones <span className="inline-block rotate-90"><Icon name="arrow_forward" /></span></a>
+            <a href="#conexiones" className="py-3">Ver opciones <span className="inline-block rotate-90"><Icon filled name="arrow_forward" /></span></a>
           </div>
         </div>
       </section>
@@ -184,10 +166,10 @@ export default function Home() {
           {connections.map(([icon, title, description], i) => (
             <a key={title} href="#demo" onClick={() => { setIndex(i); setMatched(false); }}
               className="frame group mx-auto flex w-full max-w-md flex-col items-center gap-4 px-6 py-10 transition motion-safe:hover:-translate-y-1">
-              <span className="seal mb-3"><Icon name={icon} size={38} /></span>
+              <span className="seal mb-3"><Icon filled name={icon} size={38} /></span>
               <h3 className={`${displayFont.className} text-4xl uppercase lg:text-5xl`}>{title}</h3>
               <p className={`${bodyFont.className} grow text-purple-100`}>{description}</p>
-              <span className="mt-3 font-bold text-[#ffabc8]">Ver perfil <Icon name="arrow_forward" /></span>
+              <span className="mt-3 font-bold text-[#ffabc8]">Ver perfil <Icon filled name="arrow_forward" /></span>
             </a>
           ))}
         </div>
@@ -221,14 +203,14 @@ export default function Home() {
             <div className="p-6" aria-live="polite" aria-atomic="true">
               <h2 className={`${displayFont.className} text-4xl uppercase`}>{name}, {age}</h2>
               <div className="mt-3 flex flex-wrap justify-center gap-2 text-xs font-bold">
-                <span className="rounded-lg bg-amber-300/10 px-3 py-1.5 text-amber-200"><Icon name="diamond" size={16} /> {rank}</span>
+                <span className="rounded-lg bg-amber-300/10 px-3 py-1.5 text-amber-200"><Icon filled name="diamond" size={16} /> {rank}</span>
                 {[lane,role,"LATAM"].map(tag => <span key={tag} className="rounded-lg bg-purple-300/10 px-3 py-1.5 text-purple-200">{tag}</span>)}
               </div>
               <p className={`${bodyFont.className} mt-4 min-h-12 text-[#d4cfe5]`}>{matched ? `¡Match con ${name}! En la app se abriría el chat para coordinar la partida.` : bio}</p>
               <div className="mt-5 flex h-14 justify-center gap-6">
-                {matched ? <button className="font-bold text-pink-300" onClick={nextPlayer}>Ver otro perfil <Icon name="arrow_forward" /></button> : <>
-                  <button aria-label="Pasar" className="w-14 rounded-full border border-white/25" onClick={nextPlayer}><Icon name="close" size={30} /></button>
-                  <button aria-label="Dar like" className="grid w-14 place-items-center action rounded-full" onClick={() => setMatched(true)}><Icon name="favorite" size={28} /></button>
+                {matched ? <button className="font-bold text-pink-300" onClick={nextPlayer}>Ver otro perfil <Icon filled name="arrow_forward" /></button> : <>
+                  <button aria-label="Pasar" className="w-14 rounded-full border border-white/25" onClick={nextPlayer}><Icon filled name="close" size={30} /></button>
+                  <button aria-label="Dar like" className="grid w-14 place-items-center action rounded-full" onClick={() => setMatched(true)}><Icon filled name="favorite" size={28} /></button>
                 </>}
               </div>
             </div>
@@ -243,7 +225,7 @@ export default function Home() {
           <details key={question} className="group border-b border-[#efcb8e44]">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-6 text-lg font-bold sm:text-xl">
               {question}
-              <span className="rotate-90 text-[#efcb8e] transition-transform group-open:-rotate-90"><Icon name="arrow_forward" size={24}/></span>
+              <span className="rotate-90 text-[#efcb8e] transition-transform group-open:-rotate-90"><Icon filled name="arrow_forward" size={24}/></span>
             </summary>
             <p className={`${bodyFont.className} max-w-xl pb-6 leading-relaxed text-purple-100`}>{answer}</p>
           </details>
@@ -251,9 +233,9 @@ export default function Home() {
       </section>
       </div>
       <footer className="flex flex-wrap items-center justify-between gap-5 border-t border-[#efcb8e44] bg-[#160f22] px-6 py-8 text-sm sm:px-[8%]">
-        <span className="font-bold text-pink-300"><Icon name="favorite" /> MOBA Dates</span>
+        <span className="font-bold text-pink-300"><Icon filled name="favorite" /> MOBA Dates</span>
         <p className={`${bodyFont.className} text-purple-200`}>Proyecto independiente de fans de Mobile Legends: Bang Bang.</p>
-        <a href="#inicio" className="font-bold">Volver arriba <span className="inline-block -rotate-90"><Icon name="arrow_forward" /></span></a>
+        <a href="#inicio" className="font-bold">Volver arriba <span className="inline-block -rotate-90"><Icon filled name="arrow_forward" /></span></a>
       </footer>
     </main>
   );
